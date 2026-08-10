@@ -278,7 +278,7 @@ nexus/media/
 vendors.js
 *.min.js
 *.min.js.map
-.env
+.env*
 .envs/*
 !.envs/.local/
 .idea

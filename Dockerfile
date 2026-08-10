@@ -49,9 +49,9 @@ COPY --from=react ${APP_HOME} ${APP_HOME}
 
 ENV DJANGO_READ_DOT_ENV_FILE=true
 
-RUN DATABASE_URL="" \
-  DJANGO_SETTINGS_MODULE="config.settings.test" \
-  python manage.py compilemessages
+#RUN DATABASE_URL="" \
+#  DJANGO_SETTINGS_MODULE="config.settings.test" \
+#  python manage.py compilemessages
 
 CMD python manage.py collectstatic --noinput
 

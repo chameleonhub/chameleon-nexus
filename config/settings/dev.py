@@ -18,6 +18,19 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "0.0.0.0"
 # https://stackoverflow.com/questions/70612439/csrf-failed-origin-checking-failed-http-localhost8000-does-not-match-any
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
+# Sessions
+# ------------------------------------------------------------------------------
+# Shared with kf.sharful.me (KoboToolbox) so a login on one site authenticates the other.
+SESSION_ENGINE = "redis_sessions.session"
+redis_session_url = env.cache_url("REDIS_SESSION_URL")
+SESSION_REDIS = {
+    "url": redis_session_url["LOCATION"],
+    "prefix": env.str("REDIS_SESSION_PREFIX", "session"),
+    "socket_timeout": env.int("REDIS_SESSION_SOCKET_TIMEOUT", 1),
+}
+SESSION_COOKIE_NAME = env.str("DJANGO_SESSION_COOKIE_NAME")
+SESSION_COOKIE_DOMAIN = env.str("DJANGO_SESSION_COOKIE_DOMAIN")
+
 # WhiteNoise
 # ------------------------------------------------------------------------------
 # http://whitenoise.evans.io/en/latest/django.html#using-whitenoise-in-development

@@ -11,6 +11,7 @@ from nexus.portal import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("healthz/", views.healthz, name="healthz"),
     path("accounts/", include("users.urls")),
     # # AuthLib OAUTH2 client
     path("login/", views.login, name="login"),
@@ -43,8 +44,7 @@ urlpatterns += [
     # Taxonomies urls
     path("taxonomy/", include("nexus.taxonomies.urls")),
     path("o/", include("oauth2_provider.urls", namespace="oauth2_provider")),
-
-    path('api/dash/', include('dashboard.urls')),
+    path("api/dash/", include("dashboard.urls")),
 ]
 
 if settings.DEBUG:

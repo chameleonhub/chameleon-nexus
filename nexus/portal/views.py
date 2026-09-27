@@ -5,8 +5,8 @@ import string
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponse
-from django.shortcuts import render, redirect
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
 from requests_oauthlib import OAuth2Session
 
 from config.settings.base import env
@@ -23,6 +23,13 @@ code_verifier = "".join(random.choice(string.ascii_uppercase + string.digits) fo
 
 code_challenge = hashlib.sha256(code_verifier.encode("utf-8")).digest()
 code_challenge = base64.urlsafe_b64encode(code_challenge).decode("utf-8").replace("=", "")
+
+
+def healthz(request):
+    # Deliberately trivial and unauthenticated - a lightweight target for connectivity checks
+    # (e.g. BAHIS-desk's network status indicator) that shouldn't cost more than a bare HTTP
+    # round-trip. No DB access, no session/template work, unlike home() below.
+    return HttpResponse("OK")
 
 
 @login_required()

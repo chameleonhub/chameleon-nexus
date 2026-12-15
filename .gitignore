@@ -279,6 +279,8 @@ vendors.js
 *.min.js
 *.min.js.map
 .env
+.env*
+!.env.example
 .envs/*
 !.envs/.local/
 .idea

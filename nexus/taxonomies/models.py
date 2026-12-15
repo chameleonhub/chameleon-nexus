@@ -11,6 +11,8 @@ def validate_file_is_csv(value):
     valid_extensions = [".csv"]
     if not ext.lower() in valid_extensions:
         raise ValidationError("Unsupported file extension - only CSV files are supported,")
+    if os.path.basename(value.name).count(".") != 1:
+        raise ValidationError("The file name must contain only one dot, e.g. species.csv")
 
 
 class Taxonomy(models.Model):

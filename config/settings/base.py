@@ -195,7 +195,7 @@ STATICFILES_FINDERS = [
 # MEDIA
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#media-root
-MEDIA_ROOT = str(APPS_DIR / "media")
+MEDIA_ROOT = str(BASE_DIR / "media")
 # https://docs.djangoproject.com/en/dev/ref/settings/#media-url
 MEDIA_URL = "/media/"
 
@@ -310,9 +310,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "BAHIS Management API",
     "DESCRIPTION": "Documentation of API endpoints of BAHIS Management",
     "VERSION": "3.0.0",
-    "SERVE_PERMISSIONS": [
-        "rest_framework.permissions.AllowAny"
-    ],  # ["rest_framework.permissions.IsAdminUser"], FIXME auth is turned off
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
     "SWAGGER_UI_FAVICON_HREF": STATIC_URL + "img/favicon.ico",
 }
 

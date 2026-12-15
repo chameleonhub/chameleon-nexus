@@ -1,5 +1,6 @@
 from rest_framework import parsers, permissions, response, status, views, viewsets
 
+from nexus.permissions.permissions import IsSuperUserOrReadOnly
 from nexus.taxonomies.api.serializers import (
     AdministrativeRegionLevelSerializer,
     AdministrativeRegionSerializer,
@@ -16,7 +17,7 @@ class TaxonomyViewSet(viewsets.ModelViewSet):
     queryset = Taxonomy.objects.all().order_by("slug")
     parser_classes = (parsers.MultiPartParser, parsers.FormParser)
     serializer_class = TaxonomySerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsSuperUserOrReadOnly]
 
 
 class AdministrativeRegionLevelViewSet(viewsets.ModelViewSet):
@@ -26,7 +27,7 @@ class AdministrativeRegionLevelViewSet(viewsets.ModelViewSet):
 
     queryset = AdministrativeRegionLevel.objects.all().order_by("id")
     serializer_class = AdministrativeRegionLevelSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsSuperUserOrReadOnly]
 
 
 class AdministrativeRegionViewSet(viewsets.ModelViewSet):
@@ -36,7 +37,7 @@ class AdministrativeRegionViewSet(viewsets.ModelViewSet):
 
     queryset = AdministrativeRegion.objects.all().order_by("id")
     serializer_class = AdministrativeRegionSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsSuperUserOrReadOnly]
 
 
 class AdministrativeRegionCatchmentView(views.APIView):
@@ -79,10 +80,6 @@ class AdministrativeRegionCatchmentView(views.APIView):
             region = AdministrativeRegion.objects.get(id=int(region_id))
             direct_parents = get_direct_parent(region.id)
             all_children = get_all_children(region.id)
-            print(type(all_children))
-            print(len(all_children))
-            print(type(all_children[0]))
-            print(serializer(all_children[0]).data)
             return response.Response(
                 serializer([region] + direct_parents + all_children, many=True).data, status=status.HTTP_200_OK
             )

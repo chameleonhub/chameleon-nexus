@@ -7,6 +7,7 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 from django_filters.views import FilterView
 
+from nexus.permissions.permissions import SuperUserRequiredMixin
 from nexus.taxonomies.models import AdministrativeRegion, AdministrativeRegionLevel, Taxonomy
 
 
@@ -30,15 +31,13 @@ class TaxonomyList(LoginRequiredMixin, ListView):
     ordering = ["title"]
 
 
-class TaxonomyCreate(LoginRequiredMixin, CreateView):
+class TaxonomyCreate(SuperUserRequiredMixin, CreateView):
     template_name_suffix = "_create_form"
     model = Taxonomy
     fields = taxonomy_entry_fields
     success_url = reverse_lazy("taxonomies:list")
 
     def form_valid(self, form):
-        print(form)
-
         messages.success(self.request, "The taxonomy was created successfully.")
         return super(TaxonomyCreate, self).form_valid(form)
 
@@ -48,7 +47,7 @@ class TaxonomyCreate(LoginRequiredMixin, CreateView):
         return super(TaxonomyCreate, self).form_invalid(form)
 
 
-class TaxonomyUpdate(LoginRequiredMixin, UpdateView):
+class TaxonomyUpdate(SuperUserRequiredMixin, UpdateView):
     template_name_suffix = "_update_form"
     model = Taxonomy
     fields = taxonomy_entry_fields
@@ -64,7 +63,7 @@ class TaxonomyUpdate(LoginRequiredMixin, UpdateView):
         return super(TaxonomyUpdate, self).form_invalid(form)
 
 
-class TaxonomyDelete(LoginRequiredMixin, DeleteView):
+class TaxonomyDelete(SuperUserRequiredMixin, DeleteView):
     template_name_suffix = "_delete_form"
     model = Taxonomy
     success_url = reverse_lazy("taxonomies:list")
@@ -87,7 +86,7 @@ class AdministrativeRegionLevelList(LoginRequiredMixin, ListView):
     ordering = ["id"]
 
 
-class AdministrativeRegionLevelCreate(LoginRequiredMixin, CreateView):
+class AdministrativeRegionLevelCreate(SuperUserRequiredMixin, CreateView):
     template_name_suffix = "_create_form"
     model = AdministrativeRegionLevel
     fields = adminstrative_region_level_entry_fields
@@ -103,7 +102,7 @@ class AdministrativeRegionLevelCreate(LoginRequiredMixin, CreateView):
         return super(AdministrativeRegionLevelCreate, self).form_invalid(form)
 
 
-class AdministrativeRegionLevelUpdate(LoginRequiredMixin, UpdateView):
+class AdministrativeRegionLevelUpdate(SuperUserRequiredMixin, UpdateView):
     template_name_suffix = "_update_form"
     model = AdministrativeRegionLevel
     fields = adminstrative_region_level_entry_fields
@@ -119,7 +118,7 @@ class AdministrativeRegionLevelUpdate(LoginRequiredMixin, UpdateView):
         return super(AdministrativeRegionLevelCreate, self).form_invalid(form)
 
 
-class AdministrativeRegionLevelDelete(LoginRequiredMixin, DeleteView):
+class AdministrativeRegionLevelDelete(SuperUserRequiredMixin, DeleteView):
     template_name_suffix = "_delete_form"
     model = AdministrativeRegionLevel
     success_url = reverse_lazy("taxonomies:adminstrative_region_level_list")
@@ -164,7 +163,7 @@ class AdministrativeRegionList(LoginRequiredMixin, FilterView):
         return context
 
 
-class AdministrativeRegionCreate(LoginRequiredMixin, CreateView):
+class AdministrativeRegionCreate(SuperUserRequiredMixin, CreateView):
     template_name_suffix = "_create_form"
     model = AdministrativeRegion
     fields = adminstrative_region_entry_fields
@@ -180,7 +179,7 @@ class AdministrativeRegionCreate(LoginRequiredMixin, CreateView):
         return super(AdministrativeRegionCreate, self).form_invalid(form)
 
 
-class AdministrativeRegionUpdate(LoginRequiredMixin, UpdateView):
+class AdministrativeRegionUpdate(SuperUserRequiredMixin, UpdateView):
     template_name_suffix = "_update_form"
     model = AdministrativeRegion
     fields = adminstrative_region_entry_fields
@@ -196,7 +195,7 @@ class AdministrativeRegionUpdate(LoginRequiredMixin, UpdateView):
         return super(AdministrativeRegionUpdate, self).form_invalid(form)
 
 
-class AdministrativeRegionDelete(LoginRequiredMixin, DeleteView):
+class AdministrativeRegionDelete(SuperUserRequiredMixin, DeleteView):
     template_name_suffix = "_delete_form"
     model = AdministrativeRegion
     success_url = reverse_lazy("taxonomies:adminstrative_region_list")

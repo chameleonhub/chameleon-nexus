@@ -7,6 +7,7 @@ from django.forms import TextInput
 from django.forms.models import BaseModelForm
 from django.forms.utils import flatatt
 from django.urls import reverse_lazy
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
@@ -16,7 +17,7 @@ from rest_framework.authtoken.models import Token
 from config.settings.base import env
 from nexus.desk.models import Module, Workflow
 from nexus.desk.utils import get_modules_for_user
-from nexus.permissions.permissions import IsSuperUser
+from nexus.permissions.permissions import IsSuperUser, SuperUserRequiredMixin
 
 desk_module_entry_fields = [
     "title",
@@ -77,19 +78,16 @@ class KoboToolboxFormPicker(TextInput):
         # get list of forms from kobotoolbox
         forms = get_kobotoolbox_forms(self.request)
 
-        form_options = ""
-        for form in forms:
-            if form["id"] == value:
-                form_options += f'<option value="{form["id"]}" selected>{form["name"]}- {form["description"]}</option>'
-            else:
-                form_options += f'<option value="{form["id"]}">{form["name"]}- {form["description"]}</option>'
-
-        if attrs is not None:
-            flat_attrs = flatatt(attrs)
-            html = f'  <select name="{name}" {flat_attrs}> ' + form_options + "</select>"
-        else:
-            html = f'  <select name="{name}"> ' + form_options + "</select>"
-        return mark_safe(html)
+        # escape form names and descriptions, any KoboToolbox user can set them
+        options = format_html_join(
+            "",
+            '<option value="{}"{}>{}- {}</option>',
+            (
+                (form["id"], mark_safe(" selected") if form["id"] == value else "", form["name"], form["description"])
+                for form in forms
+            ),
+        )
+        return format_html('<select name="{}" {}>{}</select>', name, flatatt(attrs or {}), options)
 
 
 class MaterialUIIconPicker(TextInput):
@@ -97,18 +95,12 @@ class MaterialUIIconPicker(TextInput):
     def render(self, name, value, attrs: dict[str, Any] | None = None, **kwargs):
         super().render(name, value, attrs)
 
-        if attrs is not None:
-            flat_attrs = flatatt(attrs)
-            if value:
-                html = f'<input name={name} {flat_attrs} type="text" class="use-material-icon-picker" value={value}>'
-            else:
-                html = f'<input name={name} {flat_attrs} type="text" class="use-material-icon-picker">'
-        else:
-            if value:
-                html = f'<input name={name} type="text" class="use-material-icon-picker" value={value}>'
-            else:
-                html = f'<input name={name} type="text" class="use-material-icon-picker">'
-        return mark_safe(html)
+        return format_html(
+            '<input name="{}" {} type="text" class="use-material-icon-picker" value="{}">',
+            name,
+            flatatt(attrs or {}),
+            value or "",
+        )
 
 
 class ModuleList(LoginRequiredMixin, FilterView, ):
@@ -145,7 +137,7 @@ class ModuleList(LoginRequiredMixin, FilterView, ):
         return context
 
 
-class ModuleCreate(LoginRequiredMixin, CreateView):
+class ModuleCreate(SuperUserRequiredMixin, CreateView):
     template_name_suffix = "_create_form"
     model = Module
     fields = desk_module_entry_fields
@@ -167,7 +159,7 @@ class ModuleCreate(LoginRequiredMixin, CreateView):
         return super(ModuleCreate, self).form_invalid(form)
 
 
-class ModuleUpdate(LoginRequiredMixin, UpdateView):
+class ModuleUpdate(SuperUserRequiredMixin, UpdateView):
     template_name_suffix = "_update_form"
     model = Module
     fields = desk_module_entry_fields
@@ -190,7 +182,7 @@ class ModuleUpdate(LoginRequiredMixin, UpdateView):
         return context
 
 
-class ModuleDelete(LoginRequiredMixin, DeleteView):
+class ModuleDelete(SuperUserRequiredMixin, DeleteView):
     template_name_suffix = "_delete_form"
     model = Module
     success_url = reverse_lazy("desk:list")
@@ -220,7 +212,7 @@ class WorkflowList(LoginRequiredMixin, ListView):
         return queryset.filter(source_form__exact=self.kwargs["source_form"])
 
 
-class WorkflowCreate(LoginRequiredMixin, CreateView):
+class WorkflowCreate(SuperUserRequiredMixin, CreateView):
     template_name_suffix = "_create_form"
     model = Workflow
     fields = desk_module_workflow_entry_fields
@@ -242,7 +234,7 @@ class WorkflowCreate(LoginRequiredMixin, CreateView):
         return super(WorkflowCreate, self).form_invalid(form)
 
 
-class WorkflowUpdate(LoginRequiredMixin, UpdateView):
+class WorkflowUpdate(SuperUserRequiredMixin, UpdateView):
     template_name_suffix = "_update_form"
     model = Workflow
     fields = desk_module_workflow_entry_fields
@@ -259,7 +251,7 @@ class WorkflowUpdate(LoginRequiredMixin, UpdateView):
         return super(WorkflowUpdate, self).form_valid(form)
 
 
-class WorkflowDelete(LoginRequiredMixin, DeleteView):
+class WorkflowDelete(SuperUserRequiredMixin, DeleteView):
     template_name_suffix = "_delete_form"
     model = Workflow
     success_url = reverse_lazy("desk:list")
